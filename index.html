@@ -58,11 +58,6 @@ $('#wpForm').onsubmit=e=>{
   if(f.size>25*1024*1024){e.preventDefault();setNote('#wpNote','الملف أكبر من 25 ميجا، الخدمة مش هتقبله.');return}
   setNote('#wpNote','بيتبعت للخدمة... التحميل هيبدأ لوحده.');
 };
-/* pomodoro */
-.ring{position:relative;width:220px;height:220px;margin:6px auto}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .tm{position:absolute;inset:0;display:grid;place-items:center;font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr}
-.ring .md{position:absolute;bottom:46px;left:0;right:0;text-align:center;font-size:12.5px;font-weight:700;color:#aab8d6}
 /* countdown */
 .cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr;margin:6px 0 12px}
 .cd div{text-align:center;padding:14px 4px;border-radius:14px;background:rgba(5,8,18,.6);border:1px solid rgba(120,160,255,.3)}
@@ -131,10 +126,6 @@ textarea,input[type=text],input[type=date],select{font-size:16px}
     <button class="tool" data-t="files">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M13 2v7h7"/></svg></span>
       <span><b>أدوات ملفات</b><span>دمج وتحويل وضغط PDF وصور</span></span>
-    </button>
-    <button class="tool" data-t="pomo">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span>
-      <span><b>مؤقت مذاكرة</b><span>25 دقيقة تركيز و5 راحة</span></span>
     </button>
     <a class="tool" href="https://lms.lnu.luxor.edu.eg/my/courses.php" target="_blank" rel="noopener" style="text-decoration:none">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span>
@@ -244,23 +235,6 @@ textarea,input[type=text],input[type=date],select{font-size:16px}
     <button class="btn dl" id="fShare" style="display:none"></button>
   </section>
 
-  <!-- POMODORO -->
-  <section class="card sec" id="pomo">
-    <h2>مؤقت مذاكرة</h2>
-    <p class="hint">25 دقيقة تركيز و5 راحة. بعد 4 جلسات راحة طويلة 15 دقيقة.</p>
-    <div class="ring">
-      <svg viewBox="0 0 120 120"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b9bff"/><stop offset="1" stop-color="#4c9bff"/></linearGradient></defs><circle cx="60" cy="60" r="54" fill="none" stroke="rgba(150,185,255,.15)" stroke-width="7"/><circle id="pRing" cx="60" cy="60" r="54" fill="none" stroke="url(#pg)" stroke-width="7" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg>
-      <div class="tm" id="pTime">25:00</div>
-      <div class="md" id="pMode">تركيز</div>
-    </div>
-    <div class="row">
-      <button class="btn pri" id="pGo">ابدأ</button>
-      <button class="btn" id="pReset">إعادة</button>
-      <button class="btn" id="pSkip">تخطي</button>
-    </div>
-    <p class="note" style="text-align:center" id="pCount">جلسات النهاردة: 0</p>
-  </section>
-
   <p class="foot">LNU Tools</p>
 </div>
 
@@ -270,7 +244,7 @@ textarea,input[type=text],input[type=date],select{font-size:16px}
 const $=s=>document.querySelector(s);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* home navigation */
-const TOOLS=['speak','tr','files','pomo'];
+const TOOLS=['speak','tr','files'];
 function openTool(id){
   document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id===id));
   $('#home').style.display='none';$('#homeHead').style.display='none';
@@ -970,20 +944,6 @@ $('#onForm').onsubmit=e=>{
   if(f.size>25*1024*1024){e.preventDefault();setNote('#onNote','الملف أكبر من 25 ميجا، الخدمة مش هتقبله.');return}
   setNote('#onNote','بيتبعت للخدمة... التحميل هيبدأ لوحده.');
 };
-
-/* pomodoro */
-const P={f:25*60,s:5*60,l:15*60};let pMode='f',pLeft=P.f,pRun=false,pEnd=0,pTick=null,pDone=LS.get('pomoDone_'+new Date().toDateString(),0);
-const C=2*Math.PI*54;
-function pFmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function pDraw(){const tot=P[pMode];$('#pTime').textContent=pFmt(pLeft);$('#pRing').style.strokeDashoffset=C*(1-pLeft/tot);
-  $('#pMode').textContent={f:'تركيز',s:'راحة قصيرة',l:'راحة طويلة'}[pMode];$('#pCount').textContent='جلسات النهاردة: '+pDone;$('#pGo').textContent=pRun?'إيقاف مؤقت':'ابدأ';
-  document.title=pRun?pFmt(pLeft)+' | LNU Tools':'LNU Tools | أدوات الجامعة'}
-function pNext(){if(pMode==='f'){pDone++;LS.set('pomoDone_'+new Date().toDateString(),pDone);pMode=pDone%4===0?'l':'s'}else pMode='f';pLeft=P[pMode]}
-function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.2);o.start(a.currentTime+t);o.stop(a.currentTime+t+.22)})}catch(e){}if(navigator.vibrate)navigator.vibrate([200,100,200])}
-function pLoop(){pLeft=Math.max(0,Math.round((pEnd-Date.now())/1000));if(pLeft<=0){beep();pNext();pRun=false;clearInterval(pTick)}pDraw()}
-$('#pGo').onclick=()=>{if(pRun){pRun=false;clearInterval(pTick);pDraw();return}pRun=true;pEnd=Date.now()+pLeft*1000;clearInterval(pTick);pTick=setInterval(pLoop,250);pDraw()};
-$('#pReset').onclick=()=>{pRun=false;clearInterval(pTick);pLeft=P[pMode];pDraw()};
-$('#pSkip').onclick=()=>{pRun=false;clearInterval(pTick);pNext();pDraw()};pDraw();
 
 </script>
 <script data-goatcounter="https://lnutools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
