@@ -52,6 +52,12 @@ input[type=range]{width:100%;accent-color:#5b9bff}
 .sub2:first-of-type{border:0;margin-top:0;padding-top:0}
 .note{font-size:12px;color:#8d9bbd;margin-top:8px;font-weight:600}
 .dl{display:block;margin-top:10px;text-align:center;text-decoration:none}
+$('#wpForm').onsubmit=e=>{
+  const f=$('#wpIn').files[0];
+  if(!f){e.preventDefault();setNote('#wpNote','اختار الملف الأول');return}
+  if(f.size>25*1024*1024){e.preventDefault();setNote('#wpNote','الملف أكبر من 25 ميجا، الخدمة مش هتقبله.');return}
+  setNote('#wpNote','بيتبعت للخدمة... التحميل هيبدأ لوحده.');
+};
 /* pomodoro */
 .ring{position:relative;width:220px;height:220px;margin:6px auto}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -143,15 +149,14 @@ input[type=range]{width:100%;accent-color:#5b9bff}
     <select id="cmpW"><option value="0">الأصلي</option><option value="2000">2000</option><option value="1400" selected>1400</option><option value="1000">1000</option><option value="700">700</option></select>
     <div class="row"><button class="btn pri" id="cmpGo">ضغط</button></div>
 
-    <div class="sub2">ورد (Word) إلى PDF — على جهازك</div>
-    <label class="dz"><input type="file" id="docxIn" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">اختار ملف Word (.docx)</label>
-    <p class="note" id="docxNote">التحويل بيحصل جوه المتصفح على جهازك، والملف مش بيترفع لأي حتة.</p>
-    <div class="row"><button class="btn pri" id="docxGo">تحويل وتحميل PDF</button></div>
-
-    <div class="sub2">باور بوينت (PowerPoint) إلى PDF — على جهازك</div>
-    <label class="dz"><input type="file" id="pptxIn" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation">اختار ملف PowerPoint (.pptx)</label>
-    <p class="note" id="pptxNote">كل شريحة بتطلع صفحة واحدة في الـ PDF.</p>
-    <div class="row"><button class="btn pri" id="pptxGo">تحويل وتحميل PDF</button></div>
+    <div class="sub2">ورد / باور بوينت إلى PDF (أونلاين)</div>
+    <div class="warn" style="display:block">الملف بيتبعت لخدمة خارجية (best.free) وبيتحول بجودة LibreOffice، فالشكل بيطلع قريب جدًا من الأصل والنص بيتحدد. متستخدمهاش لملفات خاصة. أقصى حجم 25 ميجا.</div>
+    <form id="wpForm" action="https://best.free/api/tools/document-converter/" method="post" enctype="multipart/form-data" target="_self">
+      <label class="dz"><input type="file" id="wpIn" name="file" accept=".doc,.docx,.ppt,.pptx,.odt,.odp">اختار ملف Word أو PowerPoint</label>
+      <input type="hidden" name="format" value="pdf">
+      <div class="row"><button class="btn pri" type="submit" id="wpGo">تحويل إلى PDF</button></div>
+    </form>
+    <p class="note" id="wpNote">لو فتحت الموقع من جوه واتساب التحميل ممكن يتمنع. افتحه في كروم.</p>
 
     <div class="sub2">تغيير صيغة صورة</div>
     <label class="dz"><input type="file" id="fmtIn" accept="image/*">اختار صورة (JPG / PNG / WEBP)</label>
@@ -855,8 +860,6 @@ async function lnuPptx(){
     setNote('#pptxNote',/lib/.test(String(e))?'مكتبة التحويل مش اتحملت. اتأكد من النت وحدّث الصفحة.':'مقدرتش أحول العرض ده. جرب التحويل الأونلاين تحت.');
   }finally{b.disabled=false}
 }
-$('#docxGo').onclick=lnuDocx;
-$('#pptxGo').onclick=lnuPptx;
 $('#docxIn').onchange=e=>{const f=e.target.files[0];setNote('#docxNote',f?'الملف: '+f.name+' ('+Math.round(f.size/1024)+' KB)':'')};
 $('#pptxIn').onchange=e=>{const f=e.target.files[0];setNote('#pptxNote',f?'الملف: '+f.name+' ('+Math.round(f.size/1024)+' KB)':'')};
 $('#fmtQ').oninput=e=>$('#fmtQv').textContent=e.target.value;
